@@ -2,6 +2,14 @@ import httpx
 from flask import Request, Response
 from functions_framework import http
 import gzip
+import os
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
+
+# Get target URL from environment
+TARGET_URL = os.getenv("TARGET_URL", "https://jsonplaceholder.typicode.com")
 
 # Headers to exclude from forwarding
 EXCLUDED_HEADERS = {
@@ -14,7 +22,6 @@ EXCLUDED_HEADERS = {
     "accept-encoding",  # Control what encoding we request
 }
 
-
 @http
 def proxy(request: Request) -> Response:
     """
@@ -25,8 +32,8 @@ def proxy(request: Request) -> Response:
         # Extract the path from the request URL (everything after the domain)
         full_path = request.path.lstrip("/")
         
-        # Construct target URL
-        target_url = f"https://jsonplaceholder.typicode.com/{full_path}"
+        # Construct target URL using environment variable
+        target_url = f"{TARGET_URL}/{full_path}"
         
         # Preserve query parameters
         if request.query_string:
